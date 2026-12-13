@@ -1,0 +1,18 @@
+.mantine-TextInput-root .mantine-TextInput-input:focus {
+  border-color: #0d9488;
+}
+
+/* password toggle */
+.outlined-toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #6b7280;
+  display: flex;
+  align-items: center;
+  padding: 0;
+}
+
+.outlined-toggle:hover {
+  color: #374151;
+}
