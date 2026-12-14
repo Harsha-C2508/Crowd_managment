@@ -1,0 +1,13 @@
+/* Overview page */
+.overview {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.no-data {
+  color: #9ca3af;
+  font-size: 0.9rem;
+  padding: 40px 0;
+  text-align: center;
+}
