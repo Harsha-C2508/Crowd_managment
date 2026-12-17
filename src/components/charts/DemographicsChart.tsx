@@ -27,7 +27,7 @@ function formatHour(local: string): string {
 export default function DemographicsChart({ data, malePercent = 0, femalePercent = 0 }: Props) {
   const hasData = data.length > 0;
 
-  const { totalCrowd, chartData } = useMemo(() => {
+  const { chartData } = useMemo(() => {
     const m = data.reduce((sum, b) => sum + b.male, 0);
     const f = data.reduce((sum, b) => sum + b.female, 0);
     const points = data.map((b) => ({

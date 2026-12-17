@@ -38,7 +38,7 @@ export default function Sidebar() {
     : 'U';
 
   return (
-    <aside className="sidebar" style={{ backgroundImage: `url(${sidebarLogo})` }}>
+    <aside className="sidebar" style={{ background: `url(${sidebarLogo}) center / cover no-repeat #1a2e35` }}>
       <div className="sidebar-brand">
         <img src={logo} alt="Kloudspot" className="sidebar-logo" />
         <Menu opened={menuOpen} onChange={setMenuOpen} shadow="md" width={180} position="bottom-start" offset={4}>

@@ -14,10 +14,10 @@ export default function AlertsFeed({ alerts }: Props) {
           <p className="no-data">No alerts yet. Start the simulation to receive live events.</p>
         ) : (
           alerts.map((a) => (
-            <div key={a.id} className={`alert-item severity-${a.severity}`}>
+            <div key={a.eventId} className={`alert-item severity-${a.severity}`}>
               <span className="alert-badge">{a.severity}</span>
-              <span className="alert-msg">{a.message}</span>
-              <span className="alert-time">{formatTime(a.timestamp)}</span>
+              <span className="alert-msg">{a.personName} — {a.direction} at {a.zoneName}</span>
+              <span className="alert-time">{formatTime(a.ts)}</span>
             </div>
           ))
         )}

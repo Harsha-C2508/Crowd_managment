@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo, useRef, useCallback } from 'react';
-import { Group, Title, Text, Menu, Button, Skeleton, Paper } from '@mantine/core';
+import { Group, Title, Menu, Button, Skeleton, Paper } from '@mantine/core';
 import { IconCalendar } from '@tabler/icons-react';
 import {
   fetchFootfall, fetchDwell, fetchOccupancy, fetchDemographics,
