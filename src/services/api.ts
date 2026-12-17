@@ -80,10 +80,12 @@ export function fetchDemographics(params: TimeRange) {
 
 export function fetchEntryExit(
   params: TimeRange & { pageSize?: number; pageNumber?: number },
+  signal?: AbortSignal,
 ) {
   return request<EntryExitResponse>('/api/analytics/entry-exit', {
     method: 'POST',
     body: JSON.stringify({ pageSize: 50, pageNumber: 1, ...params }),
+    signal,
   });
 }
 

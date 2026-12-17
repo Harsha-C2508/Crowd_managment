@@ -29,10 +29,18 @@ export default function CrowdEntries() {
   const pageRef = useRef(page);
   pageRef.current = page;
 
-  const doFetch = useCallback(async (signal: AbortSignal) => {
+  // Single abort controller — only one request is ever in-flight
+  const abortRef = useRef<AbortController | null>(null);
+
+  const doFetch = useCallback(async (showLoader = true) => {
     const site = siteRef.current;
     if (!site) return;
-    setLoading(true);
+
+    abortRef.current?.abort();
+    const ac = new AbortController();
+    abortRef.current = ac;
+
+    if (showLoader) setLoading(true);
     const { fromUtc, toUtc } = getRange(rangeKeyRef.current);
     try {
       const res = await fetchEntryExit({
@@ -41,18 +49,17 @@ export default function CrowdEntries() {
         toUtc,
         pageSize: PAGE_SIZE,
         pageNumber: pageRef.current,
-      });
-      if (signal.aborted) return;
+      }, ac.signal);
+      if (ac.signal.aborted) return;
       setFetchError(null);
       setRecords(res.records);
       setTotalRecords(res.totalRecords);
     } catch (err) {
-      if (!signal.aborted) {
-        console.log('entries fetch error', err);
-        setFetchError(err instanceof Error ? err.message : 'Failed to load entries');
-      }
+      if (ac.signal.aborted) return;
+      console.log('entries fetch error', err);
+      setFetchError(err instanceof Error ? err.message : 'Failed to load entries');
     } finally {
-      if (!signal.aborted) setLoading(false);
+      if (!ac.signal.aborted) setLoading(false);
     }
   }, []);
 
@@ -62,33 +69,34 @@ export default function CrowdEntries() {
     setRetryKey((k) => k + 1);
   }, []);
 
-  // fetch when deps change
-  useEffect(() => {
-    const ac = new AbortController();
-    doFetch(ac.signal);
-    return () => ac.abort();
-  }, [selectedSite, page, rangeKey, retryKey, doFetch]);
+  // Pagination — imperative to avoid double-fire from page dep
+  const handlePageChange = useCallback((newPage: number) => {
+    setPage(newPage);
+    pageRef.current = newPage;
+    doFetch();
+  }, [doFetch]);
 
-  // refresh on socket events
+  // Fetch when site / range / retry changes — resets page to 1
+  useEffect(() => {
+    setPage(1);
+    pageRef.current = 1;
+    doFetch();
+    return () => abortRef.current?.abort();
+  }, [selectedSite, rangeKey, retryKey, doFetch]);
+
+  // Refresh on socket events (silent — no loader)
   const prevRefreshCounter = useRef(refreshCounter);
   useEffect(() => {
     if (refreshCounter === prevRefreshCounter.current) return;
     prevRefreshCounter.current = refreshCounter;
-    const ac = new AbortController();
-    doFetch(ac.signal);
-    return () => ac.abort();
+    doFetch(false);
   }, [refreshCounter, doFetch]);
 
-  // fallback poll
+  // Fallback poll — 60s
   useEffect(() => {
-    const id = setInterval(() => {
-      const ac = new AbortController();
-      doFetch(ac.signal);
-    }, 60_000);
+    const id = setInterval(() => doFetch(false), 60_000);
     return () => clearInterval(id);
   }, [doFetch]);
-
-  useEffect(() => { setPage(1); }, [selectedSite, rangeKey]);
 
   return (
     <div className="crowd-entries">
@@ -134,7 +142,7 @@ export default function CrowdEntries() {
         page={page}
         totalRecords={totalRecords}
         pageSize={PAGE_SIZE}
-        onPageChange={setPage}
+        onPageChange={handlePageChange}
       />
     </div>
   );
