@@ -1,75 +1,72 @@
-# React + TypeScript + Vite
+# Crowd Management System
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A real-time crowd analytics dashboard built for [Kloudspot](https://kloudspot.com). It connects to Kloudspot's analytics API and live WebSocket feed to give site operators a single-pane view of footfall, occupancy, dwell time, demographics, and individual entry/exit records across multiple physical locations.
 
-Currently, two official plugins are available:
+## What it does
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Overview dashboard** — KPI cards for footfall, average dwell time, and current occupancy, each with trend comparisons against the previous period. Time-series charts show occupancy and male/female demographics over the selected range.
+- **Crowd Entries** — Paginated table of every entry/exit record, including person name, zone, dwell duration, and gender.
+- **Real-time updates** — A WebSocket connection pushes `alert` and `live_occupancy` events from the server. The dashboard refreshes automatically when new data arrives (throttled to avoid flooding the API).
+- **Multi-site support** — A site selector in the top nav lets you switch between locations (e.g. "Dubai Mall"). The selected site persists in session storage.
+- **Flexible time ranges** — Today, yesterday, last 3 days, 1 week, 1 month, 3 months, 6 months, or 1 year.
 
-## React Compiler
+## Tech stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Layer | Library |
+|-------|---------|
+| Framework | React 19 + TypeScript |
+| Build | Vite 8 |
+| UI components | Mantine 9 |
+| Charts | Recharts 3 |
+| Routing | React Router 7 |
+| Real-time | Socket.IO Client |
+| Date utilities | date-fns |
 
-## Expanding the ESLint configuration
+## Getting started
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+```bash
+# Install dependencies
+npm install
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+# Start the dev server (defaults to http://localhost:5173)
+npm run dev
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+# Type-check and build for production
+npm run build
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+# Preview the production build locally
+npm run preview
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+The app expects a Kloudspot API backend at `https://hiring-dev.internal.kloudspot.com`. Authentication is handled via JWT — log in at `/login` and the token is stored in `localStorage`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Project structure
 
 ```
+src/
+├── pages/              Login, Overview, CrowdEntries
+├── components/
+│   ├── charts/         OccupancyChart, DemographicsChart
+│   ├── dashboard/      KpiCards, AlertsFeed
+│   ├── entries/        EntriesTable, Pagination
+│   ├── layout/         Sidebar, TopNav, DashboardLayout, ProtectedRoute
+│   └── common/         SiteSelector, ApiErrorBanner, OutlinedInput
+├── services/
+│   ├── api.ts          REST client (footfall, dwell, occupancy, demographics, entry-exit)
+│   └── socket.ts       WebSocket connection (alert, live_occupancy events)
+├── hooks/              useSites, useSiteContext, useTimeRange
+├── context/            AuthContext (JWT auth provider)
+├── types/              Shared TypeScript interfaces
+├── utils/              Date formatting and range helpers
+├── styles/             Component-level CSS
+└── assets/             Logos, icons, sidebar background
+```
+
+## Available scripts
+
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start Vite dev server with HMR |
+| `npm run build` | Type-check with `tsc` then build with Vite |
+| `npm run preview` | Serve the `dist/` folder locally |
+| `npm run lint` | Run ESLint across the project |
